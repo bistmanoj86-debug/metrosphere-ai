@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: metrosphere-ingress
+  namespace: metrosphere
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  tls:
+  - hosts:
+    - metrosphere.ai
+    - api.metrosphere.ai
+    secretName: metrosphere-tls
+  rules:
+  - host: metrosphere.ai
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: metrosphere-frontend-service
+            port:
+              number: 3000
+  - host: api.metrosphere.ai
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: metrosphere-backend-service
+            port:
+              number: 5000
